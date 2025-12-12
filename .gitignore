@@ -1,0 +1,28 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Virtual env
+venv/
+.venv/
+
+# Env/secrets
+.env
+.env.*
+
+# SQLite local DB
+*.db
+*.sqlite3
+
+# Flask instance (if any)
+instance/
+
+# Caches
+.pytest_cache/
+.mypy_cache/
+ruff_cache/
+
+# OS/editor
+.vscode/
+.idea/
+.DS_Store

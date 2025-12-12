@@ -1,0 +1,107 @@
+{% extends "admin_base.html" %}
+{% block content %}
+
+<div class="d-flex align-items-center mb-3">
+  <h3 class="me-auto mb-0">Daftar Pesanan</h3>
+  <form class="d-flex" method="get">
+    <select class="form-select me-2" name="status" onchange="this.form.submit()">
+      <option value="" {{ '' == (status or '') and 'selected' or '' }}>Semua Status</option>
+      {% for s in ['baru','diproses','selesai','batal'] %}
+        <option value="{{s}}" {{ s == status and 'selected' or '' }}>{{ s|capitalize }}</option>
+      {% endfor %}
+    </select>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.orders') }}">Reset</a>
+  </form>
+</div>
+
+<div class="table-responsive">
+<table class="table table-sm align-middle">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Judul</th>
+      <th>Lokasi</th>
+      <th>User</th>
+      <th>Jarak Mobil</th>
+      <th>Status</th>
+      <th>Waktu (WIB)</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for o in rows %}
+    <tr>
+      <td>#{{ o.id }}</td>
+
+      <td>
+        <div class="fw-semibold">{{ o.title }}</div>
+        {% if o.note %}<div class="text-muted small">{{ o.note }}</div>{% endif %}
+      </td>
+
+      <td class="small">
+        {% if o.lat is not none and o.lon is not none %}
+          {{ '%.6f'|format(o.lat|float) }}, {{ '%.6f'|format(o.lon|float) }}
+          <div>
+            <a target="_blank" href="https://www.openstreetmap.org/?mlat={{o.lat}}&mlon={{o.lon}}#map=18/{{o.lat}}/{{o.lon}}">Buka Map</a>
+          </div>
+        {% else %}
+          <span class="text-muted">Koordinat tidak valid</span>
+        {% endif %}
+      </td>
+
+      <td>{{ o.user_name }}</td>
+
+      <td>
+        {% if o.jarak_m is not none %}
+          {% set jm = o.jarak_m|float %}
+          {% if jm < 1000 %}
+            {{ jm|round(0)|int }} m
+          {% else %}
+            {{ (jm/1000)|round(2) }} km
+          {% endif %}
+          {# Debug (opsional): tampilkan mode perhitungan jika backend mengirim 'jarak_mode'
+          {% if o.jarak_mode %}<span class="text-muted small">({{ o.jarak_mode }})</span>{% endif %}
+          #}
+        {% else %}
+          -
+        {% endif %}
+      </td>
+
+      <td>
+        {% set badge_class =
+            'bg-secondary' if o.status == 'baru' else
+            'bg-primary'   if o.status == 'diproses' else
+            'bg-success'   if o.status == 'selesai' else
+            'bg-danger'    if o.status == 'batal' else
+            'bg-secondary' %}
+        <span class="badge {{ badge_class }} badge-status">{{ o.status }}</span>
+      </td>
+
+      <td class="small">
+        {{ o.created_wib or (o.created_at | wib) }}
+      </td>
+
+      <td>
+        <form method="post" action="{{ url_for('admin.order_action', order_id=o.id) }}" class="d-flex gap-1">
+          {% if o.status in ['baru'] %}
+            <button name="action" value="approve" class="btn btn-sm btn-primary">Setujui</button>
+            <button name="action" value="cancel" class="btn btn-sm btn-warning">Batalkan</button>
+          {% elif o.status in ['diproses'] %}
+            <button name="action" value="finish" class="btn btn-sm btn-success">Selesai</button>
+            <button name="action" value="cancel" class="btn btn-sm btn-warning">Batalkan</button>
+          {% endif %}
+          <button name="action" value="delete" class="btn btn-sm btn-outline-danger"
+                  onclick="return confirm('Hapus pesanan #{{o.id}}?')">Hapus</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if not rows %}
+  <div class="alert alert-info">Belum ada pesanan.</div>
+{% endif %}
+
+{% endblock %}

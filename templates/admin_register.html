@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Register Admin</title>
+</head>
+<body>
+    <h1>Daftar Admin Baru</h1>
+
+    <p><a href="{{ url_for('admin.login') }}">← Kembali ke Login</a></p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul>
+        {% for cat, msg in messages %}
+          <li><strong>{{ cat }}:</strong> {{ msg }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form method="post">
+        <label>Nama:<br>
+            <input type="text" name="name" required>
+        </label><br><br>
+
+        <label>Email:<br>
+            <input type="email" name="email" required>
+        </label><br><br>
+
+        <label>Password:<br>
+            <input type="password" name="password" required>
+        </label><br><br>
+
+        <button type="submit">Daftar Admin</button>
+    </form>
+</body>
+</html>
